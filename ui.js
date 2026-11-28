@@ -579,17 +579,21 @@
       '<path class="trail" d="' + seg(pts.length - 1) + '"/>' + (lit > 0 ? '<path class="lit" d="' + seg(lit) + '"/>' : '') + '</svg>';
     items.forEach(function (it, i) {
       const pos = 'left:' + pts[i][0] + '%;top:' + pts[i][1] + 'px';
-      if (it.fog) { h += '<button class="node n-fog" style="' + pos + '" data-act="fog" aria-label="' + esc(it.fog) + ', скоро"><span class="disc">' + IC.lock + '</span><span class="nlabel">' + esc(it.fog) + '<small>скоро</small></span></button>'; return; }
+      // Подпись стоит сбоку от круга. Сторона выбрана там, где нет пунктира: при X 50 и 76 слева, при X 50 и 24 справа.
+      const side = i % 4 < 2 ? ' lab-l' : ' lab-r';
+      if (it.fog) { h += '<button class="node n-fog' + side + '" style="' + pos + '" data-act="fog" aria-label="' + esc(it.fog) + ', скоро"><span class="disc">' + IC.lock + '</span><span class="nlabel">' + esc(it.fog) + '<small>скоро</small></span></button>'; return; }
       if (it.c) {
         const c = it.c, icon = c.state === 'passed' ? IC.check : c.state === 'locked' ? IC.lock : IC.star;
-        h += '<button class="node n-test n-t-' + c.state + '" style="' + pos + '" data-act="ctest" data-id="' + esc(c.id) + '" aria-label="Тест по главе ' + esc(c.title) + '. ' + testLabel(c) + '">' +
+        h += '<button class="node n-test n-t-' + c.state + side + '" style="' + pos + '" data-act="ctest" data-id="' + esc(c.id) + '" aria-label="Тест по главе ' + esc(c.title) + '. ' + testLabel(c) + '">' +
           '<span class="disc">' + icon + '</span><span class="nlabel">Тест: ' + esc(c.title) + '<small>' + testLabel(c) + '</small></span></button>';
         return;
       }
       const t = it.t, s = st.topics[t.id], sc = s ? E.score(s.th) : 0, len = 2 * Math.PI * 35;
       const inner = it.state === 'closed' ? IC.sun : it.state === 'today' ? IC.clock : it.state === 'known' ? IC.check : it.state === 'locked' ? IC.lock : '<span>' + t.n + '</span>';
-      const ring = '<svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" class="ring-bg"/><circle cx="40" cy="40" r="35" class="ring-fg" stroke-dasharray="' + (len * sc / 50).toFixed(1) + ' ' + len.toFixed(1) + '"/></svg>';
-      h += '<button class="node n-' + it.state + '" style="' + pos + '" data-act="node" data-id="' + t.id + '" aria-label="Тема ' + t.n + '. ' + esc(t.title) + '. ' + nodeLabel(it.state, t.id, td) + '"' + (it.state === 'current' ? ' id="cur-node"' : '') + '>' +
+      // Дугу рисуем только при настоящем прогрессе. Иначе сверху остаётся точка от круглого конца.
+      const arc = sc > 1 && it.state !== 'locked' && it.state !== 'open';
+      const ring = '<svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" class="ring-bg"/>' + (arc ? '<circle cx="40" cy="40" r="35" class="ring-fg" stroke-dasharray="' + (len * sc / 50).toFixed(1) + ' ' + len.toFixed(1) + '"/>' : '') + '</svg>';
+      h += '<button class="node n-' + it.state + side + '" style="' + pos + '" data-act="node" data-id="' + t.id + '" aria-label="Тема ' + t.n + '. ' + esc(t.title) + '. ' + nodeLabel(it.state, t.id, td) + '"' + (it.state === 'current' ? ' id="cur-node"' : '') + '>' +
         '<span class="disc">' + ring + inner + '</span><span class="nlabel">' + esc(t.short) + '<small>' + nodeLabel(it.state, t.id, td) + '</small></span></button>';
     });
     h += '</div>';

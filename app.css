@@ -279,13 +279,15 @@ i.v { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-w
 .map .path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .path .trail { fill: none; stroke: #C8DAE6; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 14; vector-effect: non-scaling-stroke; }
 .path .lit { fill: none; stroke: var(--sun); stroke-width: 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.node { position: absolute; transform: translate(-50%, -36px); width: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--ink); }
+.node { position: absolute; transform: translate(-50%, -50%); width: 72px; height: 72px; padding: 0; border: 0; background: none; color: var(--ink); }
 .disc { position: relative; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 3px solid #BFDCE6; font: 700 22px var(--font-display); color: var(--accent-ink); }
 .disc .ic { width: 30px; height: 30px; }
-.ring { position: absolute; inset: -9px; width: 90px; height: 90px; transform: rotate(-90deg); pointer-events: none; }
+.ring { position: absolute; inset: -12px; width: 90px; height: 90px; transform: rotate(-90deg); pointer-events: none; }
 .ring-bg { fill: none; stroke: transparent; stroke-width: 4; }
 .ring-fg { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
-.nlabel { font-weight: 800; font-size: 15px; line-height: 1.2; text-align: center; text-wrap: balance; background: rgba(234, 243, 249, .88); border-radius: 8px; padding: 2px 6px; }
+.nlabel { position: absolute; top: 50%; transform: translateY(-50%); width: max-content; max-width: 124px; font-weight: 800; font-size: 15px; line-height: 1.2; text-wrap: balance; background: rgba(234, 243, 249, .88); border-radius: 8px; padding: 2px 6px; }
+.lab-r .nlabel { left: calc(100% + 14px); text-align: left; }
+.lab-l .nlabel { right: calc(100% + 14px); text-align: right; }
 .nlabel small { display: block; font-weight: 700; font-size: 13px; color: var(--muted); }
 .n-closed .disc { background: var(--sun); border-color: var(--sun-deep); color: #fff; box-shadow: 0 0 0 7px rgba(242, 181, 48, .22), 0 0 26px rgba(242, 181, 48, .55); }
 .n-closed .ring-fg { stroke: var(--sun-deep); }
@@ -396,7 +398,7 @@ i.v { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-w
   .btn.big { font-size: 22px; min-height: 64px; }
   .grades { gap: 6px; }
   .sum-grid b { font-size: 22px; }
-  .node { width: 128px; }
+  .nlabel { max-width: 104px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
