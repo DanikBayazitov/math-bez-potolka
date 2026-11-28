@@ -2,7 +2,7 @@
 import sys, time, subprocess, json
 from playwright.sync_api import sync_playwright
 import os
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'smoke6.py')).read().split('with sync_playwright() as p:')[0].replace("PORT = 8771", "PORT = 8773"))
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'smoke6.py'), encoding='utf-8').read().split('with sync_playwright() as p:')[0].replace("PORT = 8771", "PORT = 8773"))
 shots = {}
 with sync_playwright() as p:
     b = p.chromium.launch(**LAUNCH)
