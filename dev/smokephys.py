@@ -1,11 +1,11 @@
 """Физика в браузере: выбор предмета, вход, разведка, все темы главы, тест по главе и процент курса.
 В конце переход в математику: прогресс по физике остаётся на месте.
-Класс задаётся переменной GRADE: 7, 8 (по умолчанию) или 9."""
+Класс - число в командной строке: python dev/smokephys.py 7. По умолчанию 8."""
 import os, sys, time, subprocess, json
 from playwright.sync_api import sync_playwright
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'smoke6.py')).read().split('with sync_playwright() as p:')[0].replace("PORT = 8771", "PORT = 8777"))
 shots = {}
-GRADE = os.environ.get('GRADE', '8')
+GRADE = os.environ.get('GRADE') or next((x for x in sys.argv[1:] if x in ('7', '8', '9')), '8')
 CH = {'7': '7.2.2', '8': '8.4.1', '9': '9.2.2'}[GRADE]
 WANT = {'7': {'ex_f-force_3', 'ex_f-force_4', 'ex_f-gravity_1', 'ex_f-hooke_2', 'ex_f-hooke_4', 'ex_f-friction_1', 'ex_f-sum_2', 'ex_f-sum_3'},
         '8': {'ex_e-charge_1', 'ex_e-charge_3', 'ex_e-coulomb_1', 'ex_e-field_4', 'ex_e-lines_1', 'ex_e-lines_4', 'ex_e-capacitor_1'},
@@ -13,7 +13,7 @@ WANT = {'7': {'ex_f-force_3', 'ex_f-force_4', 'ex_f-gravity_1', 'ex_f-hooke_2', 
 P = 'p%s_' % GRADE
 log = []
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = p.chromium.launch(**LAUNCH)
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errors.append('console: ' + m.text) if m.type == 'error' and 'fonts.g' not in m.text else None)

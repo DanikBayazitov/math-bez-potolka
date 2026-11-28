@@ -1,7 +1,19 @@
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 APPDIR = os.environ.get('APP', os.path.join(HERE, '..'))
-SHOTS = os.environ.get('SHOTS', '/tmp/mbp-shots')
+SHOTS = os.environ.get('SHOTS', os.path.join(__import__('tempfile').gettempdir(), 'mbp-shots'))
+# Chrome: переменная CHROME, потом обычные места установки. Не нашли - берём Chromium из playwright.
+def _chrome():
+    for c in [os.environ.get('CHROME', ''), '/usr/bin/google-chrome', '/usr/bin/chromium',
+              r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+              r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+              '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']:
+        if c and os.path.exists(c):
+            return c
+    return None
+LAUNCH = {'args': ['--no-sandbox']}
+if _chrome():
+    LAUNCH['executable_path'] = _chrome()
 os.makedirs(SHOTS, exist_ok=True)
 import subprocess, sys, time
 from playwright.sync_api import sync_playwright
@@ -12,7 +24,7 @@ errs, shots, log = [], [], []
 def snap(pg, name):
     p = SHOTS + '/w-' + name + '.png'; pg.screenshot(path=p); shots.append(p)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = p.chromium.launch(**LAUNCH)
     pg = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)

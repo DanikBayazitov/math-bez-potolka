@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 import os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'smoke6.py')).read().split('with sync_playwright() as p:')[0].replace("PORT = 8771", "PORT = 8775"))
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = p.chromium.launch(**LAUNCH)
     pg = b.new_page(viewport={'width': 1280, 'height': 900})
     pg.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     pg.goto('http://127.0.0.1:%d/' % PORT); pg.wait_for_timeout(600)

@@ -3,12 +3,24 @@
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 APPDIR = os.environ.get('APP', os.path.join(HERE, '..'))
-SHOTS = os.environ.get('SHOTS', '/tmp/mbp-shots')
+SHOTS = os.environ.get('SHOTS', os.path.join(__import__('tempfile').gettempdir(), 'mbp-shots'))
+# Chrome: переменная CHROME, потом обычные места установки. Не нашли - берём Chromium из playwright.
+def _chrome():
+    for c in [os.environ.get('CHROME', ''), '/usr/bin/google-chrome', '/usr/bin/chromium',
+              r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+              r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+              '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']:
+        if c and os.path.exists(c):
+            return c
+    return None
+LAUNCH = {'args': ['--no-sandbox']}
+if _chrome():
+    LAUNCH['executable_path'] = _chrome()
 os.makedirs(SHOTS, exist_ok=True)
 import sys, time, subprocess, json
 from playwright.sync_api import sync_playwright
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else APPDIR
+ROOT = next((a for a in sys.argv[1:] if os.path.isdir(a)), APPDIR)
 PORT = 8771
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.0)
@@ -70,7 +82,7 @@ def answer(page, info):
         page.click('[data-act="check"]')
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = p.chromium.launch(**LAUNCH)
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errors.append('console: ' + m.text) if m.type == 'error' and 'fonts.g' not in m.text else None)
