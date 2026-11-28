@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .claude/settings.local.json
 CLAUDE.local.md
+# закрытые материалы (КТП и др.) - отдельный закрытый репозиторий, клонируется сюда
+/mbp-materials/
