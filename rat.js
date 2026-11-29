@@ -97,7 +97,7 @@
   function svgThermo(t, lo, hi) {
     lo = lo === undefined ? -10 : lo; hi = hi === undefined ? 10 : hi;
     const C = 14, n = hi - lo, W = 7 * C, Hh = (n + 4) * C, x = 2 * C, yOf = function (v) { return (hi - v + 1.5) * C; };
-    let s = '<svg class="vis thermo" viewBox="0 0 ' + W + ' ' + Hh + '" width="' + W + '" height="' + Hh + '" role="img" aria-label="Термометр показывает ' + esc(rk(t)) + ' градусов">';
+    let s = '<svg class="vis thermo" viewBox="0 0 ' + W + ' ' + Hh + '" width="' + W + '" height="' + Hh + '" role="img" aria-label="Термометр показывает ' + esc(rk(t)) + ' ' + M.plural(t, ['градус', 'градуса', 'градусов']) + '">';
     for (let i = 0; i <= 7; i++) s += '<line class="cell" x1="' + i * C + '" y1="0" x2="' + i * C + '" y2="' + Hh + '"/>';
     for (let j = 0; j <= n + 4; j++) s += '<line class="cell" x1="0" y1="' + j * C + '" x2="' + W + '" y2="' + j * C + '"/>';
     s += '<rect class="th-tube" x="' + (x - 5) + '" y="' + (yOf(hi) - 6) + '" width="10" height="' + (yOf(lo) - yOf(hi) + 12) + '" rx="5"/>';

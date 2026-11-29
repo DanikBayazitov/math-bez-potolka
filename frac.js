@@ -263,7 +263,7 @@
   // points = [{at: число клеток от нуля, label: 'A'}]
   function svgRay(unit, units, points) {
     const C = 16, len = unit * units, cells = len + 3, W = (cells + 1) * C, H = 5 * C, x0 = C, y = 3 * C;
-    let s = '<svg class="vis ray" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Координатный луч, единичный отрезок ' + unit + ' клеток">';
+    let s = '<svg class="vis ray" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Координатный луч, единичный отрезок ' + pl(unit, ['клетка', 'клетки', 'клеток']) + '">';
     for (let i = 0; i <= cells + 1; i++) s += '<line class="cell" x1="' + i * C + '" y1="0" x2="' + i * C + '" y2="' + H + '"/>';
     for (let j = 0; j <= 5; j++) s += '<line class="cell" x1="0" y1="' + j * C + '" x2="' + W + '" y2="' + j * C + '"/>';
     const xe = x0 + (len + 2) * C;

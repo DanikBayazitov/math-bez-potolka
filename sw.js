@@ -1,5 +1,5 @@
 /* Сначала сеть, без сети - сохранённая копия. Так обновления приходят сразу, а без интернета приложение открывается. */
-const CACHE = 'mbp-v9';
+const CACHE = 'mbp-v10';
 const FILES = ['./', './index.html', './app.css', './frac.js', './rat.js', './alg.js', './phys.js', './content.js', './content2.js', './content3.js', './content6a.js', './content6b.js', './content6c.js', './content6d.js', './content_p7.js', './content_p8.js', './content_p9.js', './grades.js', './engine.js', './ui.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
