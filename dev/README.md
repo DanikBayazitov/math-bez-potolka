@@ -12,6 +12,7 @@
 - `python dev/ctest.py` - тест по главе: не сдан, работа над ошибками, сдан со второй попытки.
 - `python dev/smokephys.py 8` - физика: все темы главы, тест по главе и переход в математику. Число - класс: 7, 8 или 9.
 - `python dev/site_check.py` - сайт открывается без ошибок.
+- `python dev/icons.py` - значки PNG из эмблемы icon.svg. Запускать после правки icon.svg.
 
 Для проверок в браузере нужны Python 3 и Playwright: `python -m pip install playwright`. Скрипты сами находят Google Chrome. Если Chrome нет: `python -m playwright install chromium`. Свой путь к Chrome можно задать переменной CHROME.
 

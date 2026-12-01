@@ -36,6 +36,13 @@
     dot: ic('<circle cx="12" cy="12" r="5" fill="currentColor"/>')
   };
   const FACE = '<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle class="f-sun" cx="24" cy="24" r="21"/><circle class="f-ink" cx="17.5" cy="21" r="2.6"/><circle class="f-ink" cx="30.5" cy="21" r="2.6"/><path class="f-line" d="M17 29c3.5 3.4 10.5 3.4 14 0"/></svg>';
+  // эмблема «Шырақ»: тот же рисунок, что в icon.svg
+  const BRAND = '<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#15213F"/>' +
+    '<path fill="#F4B63F" d="M256 70C292 136 348 186 348 242C348 292 306 326 256 326C206 326 164 292 164 242C164 186 220 136 256 70Z"/>' +
+    '<path fill="#E5702A" d="M256 172C276 206 302 234 302 264C302 290 282 308 256 308C230 308 210 290 210 264C210 234 236 206 256 172Z"/>' +
+    '<g fill="none" stroke="#F4B63F" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"><path d="M146 282C146 334 196 360 256 360C316 360 366 334 366 282"/>' +
+    '<path d="M146 282C144 240 94 226 76 262C62 292 92 322 120 306C140 294 134 266 112 270"/><path d="M366 282C368 240 418 226 436 262C450 292 420 322 392 306C372 294 378 266 400 270"/>' +
+    '<path d="M256 372V402"/></g><rect x="186" y="398" width="140" height="30" rx="15" fill="#F4B63F"/></svg>';
 
   /* ---------- мелочи ---------- */
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -100,7 +107,7 @@
       const x = k === U.subj ? U.st : E.load(k), l = x.learner;
       return [M.SUBJ[k].title, l ? 'Продолжить: ' + l.grade + ' класс' : gradesText(M.SUBJ[k].grades), true, k];
     }).concat([['Русский язык', 'скоро', false], ['Информатика', 'скоро', false]]);
-    return bar({ title: 'Математика без потолка' }) +
+    return '<header class="brand">' + BRAND + '<div><h1 class="brand-name">Шырақ</h1><p class="brand-tag" lang="kk">Білім - жол шырағы</p></div></header>' +
       say('Привет! Что будем учить?') +
       '<div class="tiles">' + tiles.map(function (t) {
         return t[2] ? '<button class="tile on" data-act="subj" data-s="' + t[3] + '"><b>' + t[0] + '</b><span>' + t[1] + '</span></button>'
