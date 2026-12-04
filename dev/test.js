@@ -9,6 +9,8 @@ if (require('fs').existsSync(path.join(APP, 'phys.js'))) require(path.join(APP, 
 require(path.join(APP, 'content.js'));
 require(path.join(APP, 'content2.js'));
 require(path.join(APP, 'content3.js'));
+require(path.join(APP, 'content5a.js'));
+require(path.join(APP, 'content5b.js'));
 require(path.join(APP, 'content6a.js'));
 ['content6b.js', 'content6c.js', 'content6d.js', 'content_p7.js', 'content_p8.js', 'content_p9.js'].forEach(function (f) { if (require('fs').existsSync(path.join(APP, f))) require(path.join(APP, f)); });
 require(path.join(APP, 'grades.js'));
@@ -432,16 +434,20 @@ ok(Object.values(wst.topics).some(s => s.status !== 'new'), 'weak progresses');
   console.log('diag path:', log.join(' -> '));
   ok(st.diag.n <= 7, 'diag count');
   ok(log[0].indexOf('mixed-add') === 0, 'diag starts from KTP topic');
-  ok(dd && dd.topic === 'frac-mul' && dd.test === 'Обыкновенные дроби', 'diag: test of the skipped chapter first, then frac-mul: ' + JSON.stringify(dd));
+  ok(dd && dd.topic === 'frac-mul' && dd.test === 'Натуральные числа и нуль', 'diag: tests of the skipped chapters first, then frac-mul: ' + JSON.stringify(dd));
   ok(E.currentTopic(st) === null, 'topics of the next chapter wait for the test');
-  ok(st.topics['frac-basic'].status === 'known' && st.topics['mixed-add'].status === 'known', 'known topics');
-  // тест по пропущенной главе: всё верно, глава сдана, дальше frac-mul
-  let c = E.next(st, now + 20000);
-  ok(c.type === 'info' && c.kind === 'ctest-start' && c.chapter === '5.1C', 'test intro for 5.1C, got ' + c.type + ' ' + c.kind);
-  let guard = 0;
-  while (guard++ < 40) { c = E.next(st, now + 30000 + guard); if (c.type !== 'task') break; ok(c.mode === 't', 'test question'); E.answer(st, c, { res: 2 }, now + 30000 + guard); }
-  ok(c.type === 'ctest-result' && c.pass && c.pct === 100 && c.n === 20, '5.1C passed with 100% on 20 questions: ' + JSON.stringify([c.type, c.pass, c.pct, c.n]));
-  ok(E.currentTopic(st) === 'frac-mul', 'after the test start topic frac-mul, got ' + E.currentTopic(st));
+  ok(st.topics['frac-basic'].status === 'known' && st.topics['mixed-add'].status === 'known' && st.topics['n-nat'].status === 'known', 'known topics');
+  // тесты по пропущенным главам: всё верно, главы сданы, дальше frac-mul
+  let c;
+  [['5.1А', 21], ['5.1В', 24], ['5.1C', 20]].forEach(function (ch, k) {
+    const t0 = now + 20000 + k * 1000;
+    c = E.next(st, t0);
+    ok(c.type === 'info' && c.kind === 'ctest-start' && c.chapter === ch[0], 'test intro for ' + ch[0] + ', got ' + c.type + ' ' + c.kind + ' ' + c.chapter);
+    let guard = 0;
+    while (guard++ < 40) { c = E.next(st, t0 + 100 + guard); if (c.type !== 'task') break; ok(c.mode === 't', 'test question'); E.answer(st, c, { res: 2 }, t0 + 100 + guard); }
+    ok(c.type === 'ctest-result' && c.pass && c.pct === 100 && c.n === ch[1], ch[0] + ' passed with 100% on ' + ch[1] + ' questions: ' + JSON.stringify([c.type, c.pass, c.pct, c.n]));
+  });
+  ok(E.currentTopic(st) === 'frac-mul', 'after the tests start topic frac-mul, got ' + E.currentTopic(st));
   // ученица ошибается с самого начала
   const st2 = E.newState();
   E.onboard(st2, { nick: 'Б', grade: 5, g: 'f', interests: [] }, now);
@@ -454,7 +460,7 @@ ok(Object.values(wst.topics).some(s => s.status !== 'new'), 'weak progresses');
     E.answer(st2, c, { res: idx <= 0 ? 2 : -1 }, now + i * 1000);
   }
   console.log('diag path 2:', log2.join(' -> '), '=> start', E.currentTopic(st2), 'step', st2.topics[E.currentTopic(st2)].start);
-  ok(E.currentTopic(st2) === 'frac-property', 'weak start property, got ' + E.currentTopic(st2));
+  ok(E.currentTopic(st2) === 'n-ray', 'weak start: first topic known, start n-ray, got ' + E.currentTopic(st2));
 })();
 
 // неудачи на ступени: проще, полегче, похожая; третья - ступень ниже
@@ -462,8 +468,10 @@ ok(Object.values(wst.topics).some(s => s.status !== 'new'), 'weak progresses');
   const st = E.newState(); let now = new Date(2026, 10, 21, 16, 0, 0).getTime();
   E.onboard(st, { nick: 'Н', grade: 5, g: 'm', interests: [] }, now);
   st.diag.done = true; const s = E._.ts(st, 'frac-compare');
-  ['frac-basic', 'frac-property', 'mixed', 'frac-ray'].forEach(function (id) { E._.ts(st, id).status = 'closed'; });
-  st.ch['5.1C'] = { pass: '2026-11-20', best: 100, tries: 1, hist: [{ d: '2026-11-20', n: 20, ok: 20, p: 100, bad: {} }], test: null, fix: null };
+  M.chaptersOf(5).slice(0, 3).forEach(function (ch) {
+    ch.topics.forEach(function (id) { E._.ts(st, id).status = 'closed'; });
+    st.ch[ch.id] = { pass: '2026-11-20', best: 100, tries: 1, hist: [{ d: '2026-11-20', n: 20, ok: 20, p: 100, bad: {} }], test: null, fix: null };
+  });
   s.status = 'learning'; s.step = 3; s.explain = false; st.current = 'frac-compare';
   let c = E.next(st, now);
   ok(c.type === 'task' && c.mode === 'l' && c.step === 3, 'start at step 3 task');
@@ -494,12 +502,67 @@ ok(Object.values(wst.topics).some(s => s.status !== 'new'), 'weak progresses');
   c = E.next(st, now); ok(c.type === 'info' && c.kind === 'base', 'base info');
 })();
 
+// ученик начал раньше появления тем 1 четверти: короткая разведка по новым темам
+(function () {
+  const now = new Date(2026, 11, 3, 16, 0, 0).getTime();
+  const Q1 = M.chaptersOf(5).slice(0, 2).reduce(function (a, ch) { return a.concat(ch.topics); }, []);
+  function oldLearner(nick) {
+    const st = E.newState();
+    E.onboard(st, { nick: nick, grade: 5, g: 'm', interests: [] }, now);
+    st.diag.done = true;
+    ['frac-basic', 'frac-property', 'mixed', 'frac-ray', 'frac-compare', 'frac-addsame', 'frac-adddiff', 'mixed-add', 'frac-mul', 'reciprocal'].forEach(function (id) { E._.ts(st, id).status = 'closed'; });
+    st.ch['5.1C'] = { pass: '2026-10-25', best: 95, tries: 1, hist: [], test: null, fix: null };
+    const s = E._.ts(st, 'frac-div'); s.status = 'learning'; s.step = 2; s.explain = false; st.current = 'frac-div';
+    E._.ts(st, 'frac-of-number');
+    Q1.forEach(function (id) { delete st.topics[id]; });
+    return st;
+  }
+  ok(Q1.length === 15, 'first quarter has 15 topics, got ' + Q1.length);
+  const st = oldLearner('Пилот');
+  E._.migrate(st);
+  ok(st.diag2 && st.diag2.ids.length === 15 && !st.diag2.done, 'new topics get a short diagnostic');
+  ok(st.ch['5.1А'] && st.ch['5.1А'].waived && st.ch['5.1В'] && st.ch['5.1В'].waived, 'new chapters do not block the old learner');
+  ok(E.topicOpen(st, 'frac-div'), 'current topic stays open');
+  let c = E.next(st, now);
+  ok(c.type === 'info' && c.kind === 'diag2', 'short diagnostic starts with an intro, got ' + c.type + ' ' + c.kind);
+  let k = 0, tasks = 0;
+  while (k++ < 12) { c = E.next(st, now + k * 1000); if (c.type !== 'task') break; tasks++; ok(c.mode === 'd' && c.d2 && Q1.indexOf(c.topic) >= 0, 'short diagnostic task on a new topic'); E.answer(st, c, { res: 2 }, now + k * 1000); }
+  ok(tasks >= 1 && tasks <= 7, 'short diagnostic has 1-7 tasks, got ' + tasks);
+  ok(c.type === 'info' && c.kind === 'diag2-done', 'short diagnostic ends with a summary, got ' + c.type + ' ' + c.kind);
+  ok(Q1.every(function (id) { return st.topics[id] && st.topics[id].status === 'known'; }), 'all right: new topics known');
+  ok(st.topics['frac-basic'].status === 'closed' && st.ch['5.1C'].pass, 'old progress untouched');
+  ok(E.currentTopic(st) === 'frac-div', 'current topic unchanged, got ' + E.currentTopic(st));
+  c = E.next(st, now + 60000);
+  ok(c.type === 'task' && c.topic === 'frac-div' || c.type === 'explain' && c.topic === 'frac-div', 'then back to the current topic, got ' + c.type + ' ' + c.topic);
+  E._.migrate(st);
+  ok(st.diag2.done && st.diag2.ids.length === 15, 'migrate runs once');
+  // ученик ошибается в новых темах: они встают в план, текущая тема та же
+  const st2 = oldLearner('Пилот2');
+  E._.migrate(st2);
+  c = E.next(st2, now);
+  k = 0;
+  while (k++ < 12) { c = E.next(st2, now + k * 1000); if (c.type !== 'task') break; E.answer(st2, c, { res: 0, wrong: 2 }, now + k * 1000); }
+  ok(c.type === 'info' && c.kind === 'diag2-done', 'weak: summary card');
+  const fresh = Q1.filter(function (id) { return st2.topics[id].status !== 'known'; }).length;
+  ok(fresh >= 10, 'weak: most new topics wait on the map, got ' + fresh);
+  ok(E.currentTopic(st2) === 'frac-div', 'weak: current topic unchanged, got ' + E.currentTopic(st2));
+  ok(st2.gaps.some(function (g) { return Q1.indexOf(g.topic) >= 0; }), 'weak: gaps from the short diagnostic');
+  // новый ученик проходит обычную разведку: короткой нет
+  const st3 = E.newState();
+  E.onboard(st3, { nick: 'Новый', grade: 5, g: 'f', interests: [] }, now);
+  E._.migrate(st3);
+  ok(!st3.diag2, 'new learner: no short diagnostic');
+  console.log('short diagnostic:', tasks, 'tasks; weak learner waits on', fresh, 'new topics');
+})();
+
 // тренировка и повтор темы напрямую
 (function () {
   const st = E.newState(); let now = new Date(2026, 10, 21, 16, 0, 0).getTime();
   E.onboard(st, { nick: 'П', grade: 5, g: 'm', interests: [] }, now);
   for (let i = 0; i < 12; i++) { const c = E.next(st, now); if (c.type !== 'task') break; E.answer(st, c, { res: i % 2 ? 2 : 0, wrong: 3 }, now); now += 30000; }
   E.next(st, now);
+  // главы считаем сданными: тест главы не должен перебивать тренировку в этой проверке
+  M.chaptersOf(5).forEach(function (ch) { st.ch[ch.id] = { pass: '2026-11-21', best: 100, tries: 1, hist: [], test: null, fix: null }; });
   const known = M.TOPICS.find(t => st.topics[t.id] && ['known', 'closed'].indexOf(st.topics[t.id].status) >= 0);
   const target = known ? known.id : M.TOPICS[0].id;
   E.practice(st, target);

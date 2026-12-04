@@ -5,7 +5,7 @@
   M.TOPICS.forEach(function (t) { if (!t.grade) t.grade = 5; if (!t.subj) t.subj = 'math'; });
   // курс = предмет и класс. Разделы КТП, которых в приложении ещё нет, стоят на карте в тумане
   const COURSES = {
-    math5: { subj: 'math', n: 5, title: '5 класс', map: 'Карта 5 класса', course: 'Курс 5 класса', about: 'Математика 5 класса: обыкновенные дроби по КТП',
+    math5: { subj: 'math', n: 5, title: '5 класс', map: 'Карта 5 класса', course: 'Курс 5 класса', about: 'Математика 5 класса: натуральные числа, делимость и обыкновенные дроби по КТП',
       future: ['Совместная работа', 'Десятичные дроби', 'Множества', 'Проценты', 'Углы', 'Диаграммы'] },
     math6: { subj: 'math', n: 6, title: '6 класс', map: 'Карта 6 класса', course: 'Курс 6 класса', about: 'Математика 6 класса: рациональные числа и выражения по КТП',
       future: ['Уравнения', 'Неравенства', 'Координатная плоскость', 'Статистика', 'Графики', 'Системы уравнений'] },
@@ -37,6 +37,8 @@
   // главы = разделы КТП. full: в приложении есть все уроки раздела, значит в конце главы тест
   const CHAPTERS = {
     math5: [
+      { id: '5.1А', title: 'Натуральные числа и нуль', topics: ['n-nat', 'n-ray', 'n-ops', 'n-expr', 'n-eq', 'n-word', 'n-seq'], full: true },
+      { id: '5.1В', title: 'Делимость натуральных чисел', topics: ['dv-div', 'dv-prime', 'dv-prop', 'dv-test', 'dv-pow', 'dv-fact', 'dv-gcd', 'dv-cop'], full: true },
       { id: '5.1C', title: 'Обыкновенные дроби', topics: ['frac-basic', 'frac-property', 'mixed', 'frac-ray'], full: true },
       { id: '5.2A', title: 'Действия над обыкновенными дробями', topics: ['frac-compare', 'frac-addsame', 'frac-adddiff', 'mixed-add', 'frac-mul', 'reciprocal', 'frac-div'], full: true },
       { id: '5.3A', title: 'Текстовые задачи', topics: ['frac-of-number'], full: false }

@@ -158,6 +158,7 @@
   E.next = function (st, now) {
     if (!st.learner) return { type: 'onboard' };
     if (!st.diag || !st.diag.done) return E.diagNext(st) || E.diagFinish(st, now);
+    if (st.diag2 && !st.diag2.done) return diag2Next(st) || diag2Finish(st, now);
     const f = fl(st), today = dkey(now);
     if (f.queue.length) return mat(st, f.queue.shift());
     const c = checkCard(st, today);
@@ -205,7 +206,7 @@
     const f = fl(st), y = out.res === 2 ? 1 : out.res === 1 ? 0.5 : 0;
     logA(st, card, out, now);
     switch (card.mode) {
-      case 'd': diagAnswer(st, card, out, now); break;
+      case 'd': if (card.d2) diag2Answer(st, card, out, now); else diagAnswer(st, card, out, now); break;
       case 'l': upd(st, card.topic, card.step, y, K_LEARN, now); learn(st, card, out, now); f.since++; break;
       case 'c': upd(st, card.topic, card.step, y, K_LEARN, now); controlAnswer(st, card, out, now); break;
       case 'n': upd(st, card.topic, card.step, y, K_LEARN, now); checkAnswer(st, card, out, now); break;
@@ -412,7 +413,8 @@
     return st.ch[cid] || (st.ch[cid] = { pass: '', best: 0, tries: 0, hist: [], test: null, fix: null });
   }
   function chById(st, cid) { return chapters(st).find(function (c) { return c.id === cid; }) || null; }
-  function chPassed(st, c) { return !c.full || !!(st.ch && st.ch[c.id] && st.ch[c.id].pass); }
+  // waived: глава появилась после разведки ученика, её тест не закрывает следующие главы
+  function chPassed(st, c) { return !c.full || !!(st.ch && st.ch[c.id] && (st.ch[c.id].pass || st.ch[c.id].waived)); }
   function chDone(st, c) { return c.topics.every(function (id) { const x = st.topics[id]; return !!x && ['today', 'closed', 'known'].indexOf(x.status) >= 0; }); }
   // тема открыта, только если все главы до её главы сданы
   function chOpen(st, id) {
@@ -860,6 +862,60 @@
     return { type: 'diag-done', topic: cur, test: due ? due.title : '' };
   };
 
+  /* ---------- разведка по новым темам ----------
+     Ученик прошёл разведку раньше, чем в курс добавили прошедшие темы (1 четверть 5 класса).
+     Короткая разведка только по этим темам. Остальной прогресс не трогаем. */
+  function d2scope(st) { const ids = st.diag2.ids; return scope(st).filter(function (t) { return ids.indexOf(t.id) >= 0; }); }
+  function diag2Next(st) {
+    const d = st.diag2, S = d2scope(st);
+    if (!S.length) return null;
+    if (!d.intro) {
+      d.intro = true;
+      return { type: 'info', kind: 'diag2', text: 'В приложении появились новые темы: ' + M.pl(S.length, ['тема', 'темы', 'тем']) + ' из начала года. Сначала короткая разведка: до ' + DIAG_MAX + ' задач без подсказок.' };
+    }
+    if (d.n >= DIAG_MAX) return null;
+    const p = diagPick(d, S);
+    if (!p) return null;
+    const t = S[p.i], step = p.k === 'main' ? mainStep(S, p.i) : Math.max(1, mainStep(S, p.i) - 1);
+    let card = mat(st, { type: 'task', mode: 'd', topic: t.id, step: step, gi: p.k === 'main' ? t.diag[1] : undefined });
+    for (let g = 0; card.q.kind === 'steps' && g < t.steps[step - 1].gens.length; g++) card = mat(st, { type: 'task', mode: 'd', topic: t.id, step: step, gi: g });
+    card.kind = p.k; card.n = d.n + 1; card.total = DIAG_MAX; card.d2 = true;
+    return card;
+  }
+  function diag2Answer(st, card, out, now) {
+    const d = st.diag2, i = sIdx(d2scope(st), card.topic), ok = out.res === 2;
+    (d.pr[i] = d.pr[i] || []).push({ s: card.step, ok: ok, k: card.kind, dk: out.res === -1 });
+    d.n++;
+    if (card.kind === 'main' && d.hi - d.lo > 1) { if (ok) d.lo = Math.max(d.lo, i); else d.hi = Math.min(d.hi, i); }
+    upd(st, card.topic, card.step, ok ? 1 : 0, K_DIAG, now);
+    if (!ok) addGap(st, card, 'diag', dkey(now));
+  }
+  function diag2Finish(st, now) {
+    const d = st.diag2, today = dkey(now), S = d2scope(st), cov = covered(d, S);
+    let known = 0;
+    S.forEach(function (t, i) {
+      const s = ts(st, t.id), pr = d.pr[i] || [];
+      let res, th, start = 1;
+      if (pr.length && pr[0].ok) { res = 'known'; th = 2.5; }
+      else if (pr.length) {
+        const easy = pr.find(function (p) { return p.k === 'easy'; });
+        if (easy && easy.ok) { res = 'partial'; th = 0.5; start = Math.min(4, easy.s + 1); }
+        else if (easy) { res = 'basics'; th = -1.5; start = 1; }
+        else { res = 'partial'; th = 0; start = 2; }
+      } else if (cov.has(i)) { res = 'known'; th = 1.5; }
+      else if (i < d.lo) { res = 'known'; th = 1.0; }
+      else { res = 'new'; th = -1.5; }
+      s.diag = res; s.th = th; s.start = start; s.step = start; s.explain = true;
+      if (res === 'known') { s.status = 'known'; s.rdue = today; s.rst = 0; known++; }
+      else s.status = 'new';
+      (st.hist[today] = st.hist[today] || {})[t.id] = score(th);
+    });
+    d.done = true; d.end = now;
+    ev(st, 'Разведка по новым темам: ' + M.pl(d.n, ['задача', 'задачи', 'задач']) + '. Знакомы ' + known + ' из ' + S.length + '.');
+    E.save(st);
+    return { type: 'info', kind: 'diag2-done', text: 'Разведка готова. Знакомых тем: ' + known + ' из ' + S.length + '.' + (known < S.length ? ' Остальные новые темы ждут на карте.' : '') + ' Сейчас продолжим твою тему.' };
+  }
+
   /* ---------- сохранение и коды ---------- */
   function hasLS() { try { return typeof localStorage !== 'undefined' && localStorage !== null; } catch (e) { return false; } }
   function migrate(st) {
@@ -874,6 +930,19 @@
     if (st.learner && st.diag && subjOf(st.learner) === 'math' && gradeOf(st.learner) === 6 && st.diag.g !== 6) {
       st.diag = newDiag(st.learner, Date.now());
       st.current = null; st.stack = [];
+    }
+    // в курс добавили прошедшие темы (1 четверть 5 класса), а ученик уже прошёл разведку без них:
+    // их главы не закрывают следующие главы, по ним будет короткая разведка
+    if (st.learner && st.diag && st.diag.done && !st.diag2) {
+      const today = dkey(Date.now());
+      const fresh = scopeOf(st.learner).filter(function (t) { return !st.topics[t.id] && t.dates && sy(t.dates[1]) < sy(today); });
+      if (fresh.length) {
+        const ids = fresh.map(function (t) { return t.id; });
+        chapters(st).forEach(function (c) {
+          if (c.full && c.topics.every(function (id) { return ids.indexOf(id) >= 0; })) { const x = chs(st, c.id); if (!x.pass) x.waived = today; }
+        });
+        st.diag2 = { ids: ids, date: today, n: 0, lo: -1, hi: ids.length, first: ids.length - 1, pr: {}, done: false };
+      }
     }
     return st;
   }
